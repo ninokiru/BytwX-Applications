@@ -16,11 +16,11 @@ Window {
 
     property string selectedPath: ""
 
-    function openEntry(entryPath, isDir, name) {
+    function openEntry(entryPath, isDir) {
         if (isDir) {
             Files.navigate(entryPath)
         } else {
-            Files.openFile ? Files.openFile(entryPath) : Qt.openUrlExternally("file://" + entryPath)
+            Files.openFile(entryPath)
         }
     }
 
@@ -98,7 +98,7 @@ Window {
                         id: itemMouse
                         anchors.fill: parent
                         hoverEnabled: true
-                        onDoubleClicked: root.openEntry(Files.path + "/" + name, isDir, name)
+                        onDoubleClicked: root.openEntry(Files.path + "/" + name, isDir)
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: (mouse) => {
                             if (mouse.button === Qt.RightButton) {
@@ -139,7 +139,7 @@ Window {
         onActivated: (index) => {
             const label = fileMenuModel.get(index).label
             if (label === "Open") {
-                root.openEntry(root.selectedPath, false, "")
+                root.openEntry(root.selectedPath, false)
             } else if (label === "Move to Trash") {
                 Files.trash(root.selectedPath)
             } else if (label === "Rename…") {
