@@ -32,7 +32,7 @@ private slots:
     void typed_errors_not_nan() {
         QString err;
         QVERIFY(!ExprParser::evaluate("5/0", &err).has_value());
-        QCOMPARE(err, QString("Không thể chia cho 0"));
+        QCOMPARE(err, QString("Cannot divide by zero"));
         QVERIFY(!ExprParser::evaluate("2+", &err).has_value());
         QVERIFY(!ExprParser::evaluate("(2+3", &err).has_value());
         QVERIFY(!ExprParser::evaluate("sqrt(-4)", &err).has_value());

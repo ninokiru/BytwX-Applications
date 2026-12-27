@@ -125,6 +125,15 @@ bool FileModel::remove(const QString& path) {
     return ok;
 }
 
+QString FileModel::uniqueName(const QString& base) const {
+    QString candidate = base;
+    int n = 2;
+    while (QDir(m_path).exists(candidate)) {
+        candidate = base + QStringLiteral(" %1").arg(n++);
+    }
+    return candidate;
+}
+
 void FileModel::openFile(const QString& path) {
     QDesktopServices::openUrl(QUrl::fromLocalFile(path));
 }

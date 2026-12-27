@@ -36,6 +36,7 @@ public:
     Q_INVOKABLE bool trash(const QString& path);
     Q_INVOKABLE bool remove(const QString& path);
     Q_INVOKABLE void mkdir(const QString& name);
+    Q_INVOKABLE QString uniqueName(const QString& base) const;
     Q_INVOKABLE void openFile(const QString& path);
 
 signals:

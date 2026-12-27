@@ -36,7 +36,7 @@ Window {
         }
         Text {
             variant: "caption"
-            text: qsTr("Fullscreen capture (works on X11). Wayland portals planned.")
+            text: qsTr("Fullscreen capture. Wayland support coming.")
             color: Theme.textSecondary
             wrapMode: Q.Text.WordWrap
             Layout.fillWidth: true

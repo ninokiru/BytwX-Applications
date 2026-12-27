@@ -25,7 +25,7 @@ Window {
         anchors.margins: Theme.space4
         spacing: Theme.space3
 
-        Text { variant: "heading1"; text: qsTr("Media Players (MPRIS)"); color: Theme.textPrimary }
+        Text { variant: "heading1"; text: qsTr("Media players"); color: Theme.textPrimary }
         Text {
             variant: "caption"
             visible: Mpris.players.length === 0

@@ -108,7 +108,7 @@ Window {
                 Text {
                     variant: "body"
                     visible: !Platform.daemonsConnected
-                    text: qsTr("Platform daemons offline — power actions unavailable.")
+                    text: qsTr("Daemons offline — power actions unavailable")
                     color: Theme.textSecondary
                 }
                 L.RowLayout {
@@ -142,7 +142,7 @@ Window {
                 Text {
                     variant: "body"
                     visible: !Platform.hasBacklight
-                    text: qsTr("No controllable backlight detected (external displays: DDC/CI planned).")
+                    text: qsTr("No controllable backlight on this system")
                     color: Theme.textSecondary
                 }
             }

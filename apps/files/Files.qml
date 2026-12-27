@@ -46,7 +46,7 @@ Window {
             Button {
                 text: qsTr("New folder")
                 kind: "ghost"
-                onClicked: Files.mkdir("New Folder " + new Date().getTime() % 1000)
+                onClicked: Files.mkdir(Files.uniqueName(qsTr("New folder")))
             }
         }
 
@@ -125,6 +125,21 @@ Window {
         }
     }
 
+    Dialog {
+        id: renameDialog
+        title: qsTr("Rename")
+        standardButtons: C.Dialog.Ok | C.Dialog.Cancel
+        width: 320
+        property string target: ""
+        TextField {
+            id: renameField
+            width: parent.width - Theme.space6 * 2
+            anchors.centerIn: parent
+            placeholderText: qsTr("New name")
+        }
+        onAccepted: Files.rename(renameDialog.target, renameField.text)
+    }
+
     Menu {
         id: fileMenu
         Q.ListModel {
@@ -143,7 +158,9 @@ Window {
             } else if (label === "Move to Trash") {
                 Files.trash(root.selectedPath)
             } else if (label === "Rename…") {
-                Files.rename(root.selectedPath, "renamed-" + new Date().getTime() % 10000)
+                renameDialog.target = root.selectedPath
+                renameField.text = root.selectedPath.split("/").pop()
+                renameDialog.open()
             } else if (label === "Copy here") {
                 Files.copy(root.selectedPath, Files.path)
             }

@@ -10,7 +10,7 @@ std::optional<double> ExprParser::evaluate(const QString& expression, QString* e
     QString trimmed = expression;
     trimmed.remove(QLatin1Char(' '));
     if (trimmed.isEmpty()) {
-        if (error) *error = QStringLiteral("Biểu thức trống");
+        if (error) *error = QStringLiteral("Empty expression");
         return std::nullopt;
     }
     ExprParser parser(trimmed);
@@ -19,10 +19,10 @@ std::optional<double> ExprParser::evaluate(const QString& expression, QString* e
         const double value = parser.parseExpression();
         parser.skipSpaces();
         if (parser.m_pos != trimmed.size()) {
-            parser.fail(QStringLiteral("Ký tự không hợp lệ"));
+            parser.fail(QStringLiteral("Unexpected character"));
         }
         if (!std::isfinite(value)) {
-            parser.fail(QStringLiteral("Kết quả không xác định"));
+            parser.fail(QStringLiteral("Result is undefined"));
         }
         parser.m_result = value;
     } catch (const QString&) {
@@ -83,13 +83,13 @@ double ExprParser::parseTerm() {
         } else if (match(QLatin1Char('/'))) {
             const double divisor = parsePower();
             if (divisor == 0.0) {
-                fail(QStringLiteral("Không thể chia cho 0"));
+                fail(QStringLiteral("Cannot divide by zero"));
             }
             value /= divisor;
         } else if (match(QLatin1Char('%'))) {
             const double divisor = parsePower();
             if (divisor == 0.0) {
-                fail(QStringLiteral("Không thể chia cho 0"));
+                fail(QStringLiteral("Cannot divide by zero"));
             }
             value = std::fmod(value, divisor);
         } else {
@@ -124,7 +124,7 @@ double ExprParser::parseAtom() {
     if (match(QLatin1Char('('))) {
         const double value = parseExpression();
         if (!match(QLatin1Char(')'))) {
-            fail(QStringLiteral("Thiếu dấu đóng ngoặc"));
+            fail(QStringLiteral("Missing closing parenthesis"));
         }
         return value;
     }
@@ -138,7 +138,7 @@ double ExprParser::parseAtom() {
         bool ok = false;
         const double value = m_src.mid(start, m_pos - start).toDouble(&ok);
         if (!ok) {
-            fail(QStringLiteral("Số không hợp lệ"));
+            fail(QStringLiteral("Invalid number"));
         }
         return value;
     }
@@ -159,31 +159,31 @@ double ExprParser::parseAtom() {
         || id == QStringLiteral("tan") || id == QStringLiteral("log") || id == QStringLiteral("ln")
         || id == QStringLiteral("abs")) {
         if (!match(QLatin1Char('('))) {
-            fail(QStringLiteral("Hàm cần ngoặc"));
+            fail(QStringLiteral("Function needs parentheses"));
         }
         const double arg = parseExpression();
         if (!match(QLatin1Char(')'))) {
-            fail(QStringLiteral("Thiếu dấu đóng ngoặc"));
+            fail(QStringLiteral("Missing closing parenthesis"));
         }
         if (id == QStringLiteral("sqrt")) {
-            if (arg < 0) fail(QStringLiteral("Căn của số âm"));
+            if (arg < 0) fail(QStringLiteral("Square root of a negative number"));
             return std::sqrt(arg);
         }
         if (id == QStringLiteral("sin")) return std::sin(arg);
         if (id == QStringLiteral("cos")) return std::cos(arg);
         if (id == QStringLiteral("tan")) return std::tan(arg);
         if (id == QStringLiteral("log")) {
-            if (arg <= 0) fail(QStringLiteral("Log cần số dương"));
+            if (arg <= 0) fail(QStringLiteral("Log needs a positive number"));
             return std::log10(arg);
         }
         if (id == QStringLiteral("ln")) {
-            if (arg <= 0) fail(QStringLiteral("Ln cần số dương"));
+            if (arg <= 0) fail(QStringLiteral("Ln needs a positive number"));
             return std::log(arg);
         }
         return std::fabs(arg); // abs
     }
 
-    fail(QStringLiteral("Không hiểu biểu thức"));
+    fail(QStringLiteral("Unknown expression"));
 }
 
 } // namespace BytwX
