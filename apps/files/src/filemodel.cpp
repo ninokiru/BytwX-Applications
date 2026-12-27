@@ -1,0 +1,143 @@
+#include "filemodel.h"
+
+#include <QFile>
+#include <QStandardPaths>
+#include <QDesktopServices>
+#include <QUrl>
+
+namespace BytwX {
+
+FileModel::FileModel(QObject* parent)
+    : QAbstractListModel(parent) {
+    navigateHome();
+}
+
+int FileModel::rowCount(const QModelIndex& parent) const {
+    return parent.isValid() ? 0 : static_cast<int>(m_entries.size());
+}
+
+QVariant FileModel::data(const QModelIndex& index, int role) const {
+    if (!index.isValid() || index.row() >= m_entries.size()) {
+        return {};
+    }
+    const QFileInfo& info = m_entries.at(index.row());
+    switch (role) {
+    case NameRole: return info.fileName();
+    case IsDirRole: return info.isDir();
+    case SizeRole: return info.isDir() ? -1 : info.size();
+    case ModifiedRole: return info.lastModified();
+    default: return {};
+    }
+}
+
+QHash<int, QByteArray> FileModel::roleNames() const {
+    return {
+        {NameRole, "name"},
+        {IsDirRole, "isDir"},
+        {SizeRole, "size"},
+        {ModifiedRole, "modified"},
+    };
+}
+
+void FileModel::reload() {
+    beginResetModel();
+    m_entries.clear();
+    if (!m_path.isEmpty()) {
+        const QDir dir(m_path);
+        // Directories first, then case-insensitive name order (M1.4 §1 sort).
+        m_entries = dir.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden,
+                                      QDir::DirsFirst | QDir::Name);
+    }
+    endResetModel();
+    emit countChanged();
+}
+
+void FileModel::navigate(const QString& path) {
+    const QDir dir(path);
+    if (!dir.exists() || !dir.isReadable()) {
+        emit errorOccurred(QStringLiteral("Thư mục không tồn tại hoặc không đọc được"));
+        return;
+    }
+    m_path = dir.absolutePath();
+    emit pathChanged();
+    reload();
+}
+
+void FileModel::navigateHome() {
+    const QString home = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
+    navigate(home);
+}
+
+void FileModel::navigateUp() {
+    const QDir dir(m_path);
+    if (dir.cdUp()) {
+        navigate(dir.absolutePath());
+    }
+}
+
+bool FileModel::copy(const QString& sourcePath, const QString& destDir) {
+    const QFileInfo src(sourcePath);
+    const QString target = destDir + QLatin1Char('/') + src.fileName();
+    if (src.isDir()) {
+        emit errorOccurred(QStringLiteral("Sao chép thư mục chưa hỗ trợ — dùng Di chuyển"));
+        return false;
+    }
+    QFile::remove(target); // overwrite policy like desktop file managers
+    const bool ok = QFile::copy(sourcePath, target);
+    if (!ok) emit errorOccurred(QStringLiteral("Sao chép thất bại"));
+    if (destDir == m_path) reload();
+    return ok;
+}
+
+bool FileModel::move(const QString& sourcePath, const QString& destDir) {
+    const QFileInfo src(sourcePath);
+    const QString target = destDir + QLatin1Char('/') + src.fileName();
+    const bool ok = QDir().rename(sourcePath, target);
+    if (!ok) emit errorOccurred(QStringLiteral("Di chuyển thất bại"));
+    reload();
+    return ok;
+}
+
+bool FileModel::rename(const QString& sourcePath, const QString& newName) {
+    if (newName.contains(QLatin1Char('/'))) {
+        emit errorOccurred(QStringLiteral("Tên không hợp lệ"));
+        return false;
+    }
+    const QFileInfo src(sourcePath);
+    const bool ok = QDir().rename(sourcePath, src.absolutePath() + QLatin1Char('/') + newName);
+    if (!ok) emit errorOccurred(QStringLiteral("Đổi tên thất bại"));
+    reload();
+    return ok;
+}
+
+bool FileModel::trash(const QString& path) {
+    const bool ok = QFile::moveToTrash(path, nullptr);
+    if (!ok) emit errorOccurred(QStringLiteral("Bỏ vào thùng rác thất bại"));
+    reload();
+    return ok;
+}
+
+bool FileModel::remove(const QString& path) {
+    const QFileInfo info(path);
+    const bool ok = info.isDir() ? QDir(path).removeRecursively() : QFile::remove(path);
+    if (!ok) emit errorOccurred(QStringLiteral("Xóa thất bại"));
+    reload();
+    return ok;
+}
+
+void FileModel::openFile(const QString& path) {
+    QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+}
+
+void FileModel::mkdir(const QString& name) {
+    if (name.isEmpty() || name.contains(QLatin1Char('/'))) {
+        emit errorOccurred(QStringLiteral("Tên thư mục không hợp lệ"));
+        return;
+    }
+    if (!QDir(m_path).mkdir(name)) {
+        emit errorOccurred(QStringLiteral("Tạo thư mục thất bại"));
+    }
+    reload();
+}
+
+} // namespace BytwX
