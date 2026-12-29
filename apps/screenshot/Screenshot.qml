@@ -1,4 +1,5 @@
 import QtQuick as Q
+import QtCore
 import QtQuick.Layouts as L
 import BytwX.Core
 import BytwX.Primitives

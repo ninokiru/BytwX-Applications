@@ -125,8 +125,9 @@ void ProcessModel::refresh() {
         if (statFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
             const QString content = QString::fromLatin1(statFile.readAll());
             const int close = content.lastIndexOf(QLatin1Char(')'));
+            if (close < 0) continue;
             const QStringList after = content.mid(close + 1).split(QLatin1Char(' '), Qt::SkipEmptyParts);
-            if (after.size() > 11) {
+            if (after.size() > 12) {
                 utime = after.at(11).toULongLong();
                 stime = after.at(12).toULongLong();
             }
@@ -152,6 +153,7 @@ void ProcessModel::refresh() {
         m_cpuPercent = qBound(0.0, 100.0 * (1.0 - double(idle) / double(cpuDelta)), 100.0);
     }
     m_prevCpuJiffies = nowJiffies;
+    readMemory();
 
     beginResetModel();
     m_processes = fresh;
@@ -161,9 +163,12 @@ void ProcessModel::refresh() {
 }
 
 void ProcessModel::terminate(int pid) {
+    if (pid <= 1) return; // never kill init/process-group (kernel would apply to group)
     // Same-user processes only: the kernel rejects SIGTERM across owners, and
     // BytwX deliberately does not escalate (SECURITY.md §1).
-    kill(pid, SIGTERM);
+    if (kill(pid, SIGTERM) != 0) {
+        qWarning() << "kill(" << pid << ") failed:" << strerror(errno);
+    }
     refresh();
 }
 

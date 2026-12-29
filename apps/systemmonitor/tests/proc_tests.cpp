@@ -29,8 +29,8 @@ private slots:
     }
 
     void statm_rss_conversion() {
-        // 100 pages * 4 KiB pages = 400 KiB.
-        QCOMPARE(parseStatmRssKb("100 50 40 1 0 200 0", 4), 400L);
+        // field 1 = resident pages: 50 pages * 4 KiB = 200 KiB.
+        QCOMPARE(parseStatmRssKb("100 50 40 1 0 200 0", 4), 200L);
         QCOMPARE(parseStatmRssKb("junk", 4), 0L);
     }
 

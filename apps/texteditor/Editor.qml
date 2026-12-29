@@ -1,7 +1,11 @@
 import QtQuick as Q
-import QtQuick.Layouts as L
 import QtQuick.Controls as C
+import QtQuick.Layouts as L
+import QtQuick.Dialogs as D
 import QtCore
+import BytwX.Core
+import BytwX.Primitives
+import BytwX.Controls
 import BytwX.Core
 import BytwX.Primitives
 import BytwX.Controls
@@ -41,7 +45,7 @@ Window {
         anchors.fill: parent
         spacing: 0
 
-        L.RowLayout {
+        Q.RowLayout {
             Layout.fillWidth: true
             Layout.margins: Theme.space2
             spacing: Theme.space2
@@ -51,7 +55,7 @@ Window {
                 document.fileName === "" ? saveDialog.open()
                                          : document.save(document.fileUrl) } }
             Button { text: qsTr("Save As…"); kind: "ghost"; onClicked: saveDialog.open() }
-            L.Item { Layout.fillWidth: true }
+            Q.Item { Layout.fillWidth: true }
             TextField {
                 id: findField
                 placeholderText: qsTr("Find…")

@@ -30,9 +30,10 @@ bool parseProcStat(const QString& line, int* pid, QString* comm, QString* state,
 }
 
 long parseStatmRssKb(const QString& statmLine, long pageSizeKb) {
-    const QStringView first = QStringView(statmLine).trimmed().split(QLatin1Char(' ')).first();
+    const auto fields = statmLine.trimmed().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    if (fields.size() < 2) return 0; // field 1 = resident set (not field 0 = total)
     bool ok = false;
-    const long pages = first.toLong(&ok);
+    const long pages = fields.at(1).toLong(&ok);
     return ok ? pages * pageSizeKb : 0;
 }
 

@@ -15,6 +15,7 @@ std::optional<double> ExprParser::evaluate(const QString& expression, QString* e
     }
     ExprParser parser(trimmed);
     parser.m_error = error;
+    if (error) error->clear();
     try {
         const double value = parser.parseExpression();
         parser.skipSpaces();
@@ -61,7 +62,9 @@ bool ExprParser::match(QChar c) {
 }
 
 double ExprParser::parseExpression() {
+    if (++m_depth > 100) fail(QStringLiteral("Expression too deep"));
     double value = parseTerm();
+    --m_depth;
     for (;;) {
         skipSpaces();
         if (match(QLatin1Char('+'))) {
@@ -99,10 +102,10 @@ double ExprParser::parseTerm() {
 }
 
 double ExprParser::parsePower() {
-    const double base = parseFactor();
+    const double base = parseAtom();
     skipSpaces();
     if (match(QLatin1Char('^'))) {
-        const double exponent = parsePower(); // right-associative
+        const double exponent = parsePower(); // right-assoc, but unary minus on base
         return std::pow(base, exponent);
     }
     return base;
@@ -111,7 +114,7 @@ double ExprParser::parsePower() {
 double ExprParser::parseFactor() {
     skipSpaces();
     if (match(QLatin1Char('-'))) {
-        return -parseFactor();
+        return -parsePower(); // -2^2 = -(2^2) = -4
     }
     if (match(QLatin1Char('+'))) {
         return parseFactor();

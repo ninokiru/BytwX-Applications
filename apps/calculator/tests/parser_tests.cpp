@@ -1,5 +1,6 @@
 // Unit tests for the calculator expression parser (TESTING.md — unit level).
 #include <QTest>
+#include <cmath>
 
 #include "../src/parser.h"
 

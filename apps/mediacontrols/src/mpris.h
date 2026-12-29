@@ -47,7 +47,12 @@ public:
         if (!player.isValid()) return {};
         QVariantMap out;
         out.insert(QStringLiteral("identity"), player.property("Identity").toString());
-        const QVariant metadata = player.property("Metadata");
+        // Metadata is on the Player interface, not root
+        QDBusInterface playerIface(service, QStringLiteral("/org/mpris/MediaPlayer2"),
+                                   QStringLiteral("org.mpris.MediaPlayer2.Player"),
+                                   QDBusConnection::sessionBus());
+        if (!playerIface.isValid()) return out;
+        const QVariant metadata = playerIface.property("Metadata");
         const QVariantMap meta = metadata.toMap();
         out.insert(QStringLiteral("title"),
                    meta.value(QStringLiteral("xesam:title")).toString());

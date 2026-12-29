@@ -49,6 +49,10 @@ private:
     void run(const QString& program, const QStringList& arguments) {
         if (m_busy) return;
         m_proc.start(program, arguments);
+        if (m_proc.error() == QProcess::FailedToStart) {
+            emit finished(false, QStringLiteral("Tool not found: ") + program);
+            return;
+        }
         m_busy = true;
         emit busyChanged();
     }

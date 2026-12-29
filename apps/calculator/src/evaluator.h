@@ -1,7 +1,9 @@
 #pragma once
 
 // QML bridge for the expression parser — typed result map {value, error}.
+#include "../parser.h"
 #include <QObject>
+#include <QString>
 #include <QVariantMap>
 
 namespace BytwX {
