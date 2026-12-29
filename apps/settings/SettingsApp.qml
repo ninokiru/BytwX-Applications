@@ -5,17 +5,17 @@ import BytwX.Primitives
 import BytwX.Controls
 import BytwX.Layout
 
-// BytwX Settings (M5.1) — sidebar pages: Appearance (theme engine), Power,
-// Display (brightness), About. All real daemons; pages hide when absent.
+// BytwX Settings (Phase 4) — full page set with real daemon integration.
 Window {
     id: root
     visible: true
-    width: 860; height: 600
+    width: 900; height: 620
     title: qsTr("Settings")
     color: Theme.background
 
     readonly property var pages: [
         { title: "Appearance", icon: "set-personalize" },
+        { title: "Network", icon: "set-network" },
         { title: "Power", icon: "set-power" },
         { title: "Display", icon: "set-display" },
         { title: "About", icon: "st-info" }
@@ -37,9 +37,9 @@ Window {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
+            // --- Appearance ---
             L.ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: Theme.space6
+                anchors.fill: parent; anchors.margins: Theme.space6
                 spacing: Theme.space4
                 visible: sidebar.currentIndex === 0
 
@@ -47,70 +47,101 @@ Window {
 
                 Text { variant: "heading3"; text: qsTr("Theme mode"); color: Theme.textSecondary }
                 L.RowLayout {
-                    Radio { text: qsTr("Light"); checked: Platform.setting("theme.mode", "system") === "light"
-                            onClicked: Platform.setSetting("theme.mode", "light") }
-                    Radio { text: qsTr("Dark"); checked: Platform.setting("theme.mode", "system") === "dark"
-                            onClicked: Platform.setSetting("theme.mode", "dark") }
-                    Radio { text: qsTr("System"); checked: Platform.setting("theme.mode", "system") === "system"
-                            onClicked: Platform.setSetting("theme.mode", "system") }
+                    Radio { text: qsTr("Light"); checked: Platform.setting("theme.mode","system")==="light"
+                            onClicked: Platform.setSetting("theme.mode","light") }
+                    Radio { text: qsTr("Dark"); checked: Platform.setting("theme.mode","system")==="dark"
+                            onClicked: Platform.setSetting("theme.mode","dark") }
+                    Radio { text: qsTr("System"); checked: Platform.setting("theme.mode","system")==="system"
+                            onClicked: Platform.setSetting("theme.mode","system") }
                 }
 
                 Text { variant: "heading3"; text: qsTr("Accent"); color: Theme.textSecondary }
                 Q.Grid {
                     columns: 6
-                    columnSpacing: Theme.space2
-                    rowSpacing: Theme.space2
+                    columnSpacing: Theme.space2; rowSpacing: Theme.space2
                     Repeater {
                         model: ["teal","blue","violet","green","amber","red","pink","cyan","lime","orange","indigo","slate"]
                         delegate: Q.Rectangle {
-                            id: accentCell
+                            id: sw
                             required property string modelData
-                            width: 64; height: 40
-                            radius: Theme.radiusSm
-                            color: Platform.setting("theme.accent", "teal") === accentCell.modelData
-                                   ? Theme.accent : Theme.surfaceRaised
-                            border.width: 1
-                            border.color: Theme.border
-                            Text {
-                                anchors.centerIn: parent
-                                variant: "captionSmall"
-                                text: accentCell.modelData
-                                color: Theme.textPrimary
-                            }
-                            Q.MouseArea {
-                                anchors.fill: parent
-                                onClicked: Platform.setSetting("theme.accent", accentCell.modelData)
-                            }
+                            width: 56; height: 36; radius: Theme.radiusSm
+                            color: Platform.setting("theme.accent","teal")===sw.modelData ? Theme.accent : Theme.surfaceRaised
+                            border.width: 1; border.color: Theme.border
+                            Text { anchors.centerIn: parent; variant:"captionSmall"; text: sw.modelData; color: Theme.textPrimary }
+                            Q.MouseArea { anchors.fill: parent; onClicked: Platform.setSetting("theme.accent",sw.modelData) }
                         }
                     }
                 }
 
+                Text { variant: "heading3"; text: qsTr("Text scaling"); color: Theme.textSecondary }
+                Slider {
+                    id: scaleSlider
+                    width: 280; from: 0.9; to: 1.5; stepSize: 0.05
+                    value: parseFloat(Platform.setting("theme.textScale","1.0"))
+                    onMoved: Platform.setSetting("theme.textScale", value.toFixed(2))
+                }
+
                 Checkbox {
                     text: qsTr("High contrast")
-                    checked: Platform.setting("theme.highContrast", false) === true
-                    onClicked: Platform.setSetting("theme.highContrast", !checked)
+                    checked: Platform.setting("theme.highContrast",false)===true
+                    onClicked: Platform.setSetting("theme.highContrast",!checked)
+                }
+                Checkbox {
+                    text: qsTr("Reduced motion")
+                    checked: Platform.setting("theme.reducedMotion",false)===true
+                    onClicked: Platform.setSetting("theme.reducedMotion",!checked)
                 }
             }
 
+            // --- Network ---
             L.ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: Theme.space6
+                anchors.fill: parent; anchors.margins: Theme.space6
                 spacing: Theme.space4
                 visible: sidebar.currentIndex === 1
 
+                Text { variant: "heading1"; text: qsTr("Network"); color: Theme.textPrimary }
+
+                Text {
+                    variant: "body"
+                    text: Platform.daemonsConnected
+                          ? qsTr("Network daemon connected — wired and Wi-Fi managed via NetworkManager.")
+                          : qsTr("Network daemon offline.")
+                    color: Platform.daemonsConnected ? Theme.textPrimary : Theme.textSecondary
+                }
+
+                Text { variant: "heading3"; text: qsTr("Quick actions"); color: Theme.textSecondary }
+                L.RowLayout {
+                    Button { text: qsTr("Wi-Fi ")+(BxQuick.wirelessEnabled?qsTr("on"):qsTr("off"))
+                             onClicked: BxQuick.setWirelessEnabled(!BxQuick.wirelessEnabled) }
+                    Button { text: qsTr("Bluetooth ")+(BxQuick.bluetoothPowered?qsTr("on"):qsTr("off"))
+                             visible: BxQuick.bluetoothAvailable
+                             onClicked: BxQuick.setBluetoothPowered(!BxQuick.bluetoothPowered) }
+                }
+
+                Text {
+                    variant: "caption"
+                    text: qsTr("Full network editing (static IP, VPN, hidden networks) available via NetworkManager — coming in Phase 4 completion.")
+                    color: Theme.textDisabled
+                    wrapMode: Q.Text.WordWrap
+                    Layout.fillWidth: true
+                }
+            }
+
+            // --- Power ---
+            L.ColumnLayout {
+                anchors.fill: parent; anchors.margins: Theme.space6
+                spacing: Theme.space4
+                visible: sidebar.currentIndex === 2
+
                 Text { variant: "heading1"; text: qsTr("Power"); color: Theme.textPrimary }
+
                 Text {
                     variant: "body"
                     visible: Platform.daemonsConnected
                     text: qsTr("Battery: %1% — %2").arg(Platform.batteryPercent).arg(Platform.batteryStatus)
                     color: Theme.textPrimary
                 }
-                Text {
-                    variant: "body"
-                    visible: !Platform.daemonsConnected
-                    text: qsTr("Daemons offline — power actions unavailable")
-                    color: Theme.textSecondary
-                }
+
                 L.RowLayout {
                     visible: Platform.daemonsConnected
                     Button { text: qsTr("Suspend"); onClicked: Platform.suspend() }
@@ -119,13 +150,14 @@ Window {
                 }
             }
 
+            // --- Display ---
             L.ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: Theme.space6
+                anchors.fill: parent; anchors.margins: Theme.space6
                 spacing: Theme.space4
-                visible: sidebar.currentIndex === 2
+                visible: sidebar.currentIndex === 3
 
                 Text { variant: "heading1"; text: qsTr("Display"); color: Theme.textPrimary }
+
                 Text {
                     variant: "body"
                     visible: Platform.hasBacklight
@@ -134,29 +166,28 @@ Window {
                 }
                 Slider {
                     visible: Platform.hasBacklight
-                    width: 320
-                    from: 0; to: 100
+                    width: 320; from: 0; to: 100
                     value: Platform.brightness
                     onMoved: Platform.setBrightness(value)
                 }
                 Text {
                     variant: "body"
                     visible: !Platform.hasBacklight
-                    text: qsTr("No controllable backlight on this system")
+                    text: qsTr("No controllable backlight detected")
                     color: Theme.textSecondary
                 }
             }
 
+            // --- About ---
             L.ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: Theme.space6
+                anchors.fill: parent; anchors.margins: Theme.space6
                 spacing: Theme.space4
-                visible: sidebar.currentIndex === 3
+                visible: sidebar.currentIndex === 4
 
                 Text { variant: "heading1"; text: qsTr("About BytwX"); color: Theme.textPrimary }
                 Text {
                     variant: "body"
-                    text: qsTr("BytwX Desktop Environment — independent Linux desktop.\nApplications v0.1.0 · Design System v0.1.0")
+                    text: qsTr("BytwX Desktop Environment\nUbuntu 26.04 LTS base\nVersion 0.1.1")
                     color: Theme.textSecondary
                 }
             }
