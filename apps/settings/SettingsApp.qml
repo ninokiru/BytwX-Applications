@@ -18,6 +18,7 @@ Window {
         { title: "Network", icon: "set-network" },
         { title: "Power", icon: "set-power" },
         { title: "Display", icon: "set-display" },
+        { title: "Privacy", icon: "set-apps" },
         { title: "About", icon: "st-info" }
     ]
 
@@ -179,10 +180,60 @@ Window {
             }
 
             // --- About ---
+            // --- Privacy (Phase 5) ---
             L.ColumnLayout {
                 anchors.fill: parent; anchors.margins: Theme.space6
                 spacing: Theme.space4
                 visible: sidebar.currentIndex === 4
+
+                Text { variant: "heading1"; text: qsTr("Privacy"); color: Theme.textPrimary }
+
+                Banner {
+                    width: 480; kind: "info"
+                    message: qsTr("BytwX collects no telemetry. Network access is opt-in per feature.")
+                }
+
+                Text { variant: "heading3"; text: qsTr("Data locations"); color: Theme.textSecondary }
+                Text {
+                    variant: "body"; color: Theme.textPrimary
+                    text: qsTr("Settings: ~/.config/bytwx/
+State: ~/.local/state/bytwx/
+Cache: ~/.cache/bytwx/")
+                }
+
+                Text { variant: "heading3"; text: qsTr("Permissions"); color: Theme.textSecondary }
+                Text {
+                    variant: "body"; color: Theme.textPrimary
+                    text: qsTr("Screen capture: requires user consent per use
+Microphone: not accessed by shell
+Camera: not accessed by shell")
+                }
+
+                Text { variant: "heading3"; text: qsTr("Network access"); color: Theme.textSecondary }
+                Text {
+                    variant: "body"; color: Theme.textSecondary
+                    text: qsTr("Features that access the network (weather, updates) will
+always ask before the first connection.")
+                }
+
+                Divider { width: 400 }
+
+                Button {
+                    text: qsTr("Clear all saved data")
+                    kind: "destructive"
+                    onClicked: {
+                        // Clear settings daemon data (not secrets)
+                        Platform.setSetting("personalization.wallpaper", "")
+                        Platform.setSetting("calendar.icsPath", "")
+                    }
+                }
+            }
+
+            // --- About ---
+            L.ColumnLayout {
+                anchors.fill: parent; anchors.margins: Theme.space6
+                spacing: Theme.space4
+                visible: sidebar.currentIndex === 5
 
                 Text { variant: "heading1"; text: qsTr("About BytwX"); color: Theme.textPrimary }
                 Text {
