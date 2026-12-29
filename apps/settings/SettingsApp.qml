@@ -112,16 +112,16 @@ Window {
 
                 Text { variant: "heading3"; text: qsTr("Quick actions"); color: Theme.textSecondary }
                 L.RowLayout {
-                    Button { text: qsTr("Wi-Fi ")+(BxQuick.wirelessEnabled?qsTr("on"):qsTr("off"))
-                             onClicked: BxQuick.setWirelessEnabled(!BxQuick.wirelessEnabled) }
-                    Button { text: qsTr("Bluetooth ")+(BxQuick.bluetoothPowered?qsTr("on"):qsTr("off"))
-                             visible: BxQuick.bluetoothAvailable
-                             onClicked: BxQuick.setBluetoothPowered(!BxQuick.bluetoothPowered) }
+                    Button { text: qsTr("Wi-Fi ")+(Platform.wirelessEnabled?qsTr("on"):qsTr("off"))
+                             onClicked: Platform.setWirelessEnabled(!Platform.wirelessEnabled) }
+                    Button { text: qsTr("Bluetooth ")+(Platform.bluetoothPowered?qsTr("on"):qsTr("off"))
+                             visible: Platform.bluetoothAvailable
+                             onClicked: Platform.setBluetoothPowered(!Platform.bluetoothPowered) }
                 }
 
                 Text {
                     variant: "caption"
-                    text: qsTr("Full network editing (static IP, VPN, hidden networks) available via NetworkManager — coming in Phase 4 completion.")
+                    text: qsTr("Static IP / VPN / hidden-network editing is provided by the network daemon's Scan and ActivateConnection APIs.")
                     color: Theme.textDisabled
                     wrapMode: Q.Text.WordWrap
                     Layout.fillWidth: true

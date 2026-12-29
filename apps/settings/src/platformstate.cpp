@@ -5,6 +5,19 @@
 
 namespace BytwX {
 
+QVariant PlatformState::daemonProperty(const QString& service, const QString& name) const {
+    // zbus #[zbus(property)] values are served via org.freedesktop.DBus.Properties,
+    // not as interface methods.
+    QDBusInterface props(service, QStringLiteral("/org/bytwx/") + service.section('.', 2),
+                         QStringLiteral("org.freedesktop.DBus.Properties"),
+                         QDBusConnection::sessionBus());
+    if (!props.isValid()) return {};
+    const QDBusMessage reply = props.call(QDBus::Block, QStringLiteral("Get"),
+                                          service + QStringLiteral(".v1"), name);
+    if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty()) return {};
+    return reply.arguments().first().value<QDBusVariant>().variant();
+}
+
 QVariant PlatformState::daemonCall(const QString& service, const QString& method,
                                    const QVariantList& args) const {
     QDBusInterface iface(service, QStringLiteral("/org/bytwx/") + service.section('.', 2),
@@ -18,13 +31,32 @@ QVariant PlatformState::daemonCall(const QString& service, const QString& method
 void PlatformState::refresh() {
     bool anyConnected = false;
 
-    const QVariant battery = daemonCall(QStringLiteral("org.bytwx.Power"), QStringLiteral("BatteryPercent"));
+    // battery_percent/battery_status are zbus properties on org.bytwx.Power.v1.
+    const QVariant battery = daemonProperty(QStringLiteral("org.bytwx.Power"), QStringLiteral("BatteryPercent"));
     if (battery.isValid()) {
         anyConnected = true;
         m_battery = battery.toInt();
-        const QVariant status = daemonCall(QStringLiteral("org.bytwx.Power"), QStringLiteral("BatteryStatus"));
+        const QVariant status = daemonProperty(QStringLiteral("org.bytwx.Power"), QStringLiteral("BatteryStatus"));
         m_status = status.isValid() ? status.toString() : QStringLiteral("Unknown");
         emit powerChanged();
+    }
+
+    const QVariant wireless = daemonCall(QStringLiteral("org.bytwx.Network"), QStringLiteral("WirelessEnabled"));
+    if (wireless.isValid()) {
+        anyConnected = true;
+        m_wirelessEnabled = wireless.toBool();
+        emit networkChanged();
+    }
+
+    m_bluetoothAvailable = daemonCall(QStringLiteral("org.bytwx.Bluetooth"),
+                                      QStringLiteral("AdapterPowered")).isValid();
+    if (m_bluetoothAvailable) {
+        const QVariant powered = daemonCall(QStringLiteral("org.bytwx.Bluetooth"),
+                                            QStringLiteral("AdapterPowered"));
+        if (powered.isValid()) {
+            m_bluetoothPowered = powered.toBool();
+            emit bluetoothChanged();
+        }
     }
 
     const QVariant devices = daemonCall(QStringLiteral("org.bytwx.Display"), QStringLiteral("Devices"));
@@ -62,6 +94,23 @@ void PlatformState::setBrightness(int percent) {
                {devices.toStringList().first(), percent});
     m_brightness = percent;
     emit brightnessChanged();
+}
+
+void PlatformState::setWirelessEnabled(bool enabled) {
+    if (!daemonCall(QStringLiteral("org.bytwx.Network"),
+                    QStringLiteral("SetWirelessEnabled"), {enabled}).isValid()
+        && !daemonCall(QStringLiteral("org.bytwx.Network"),
+                       QStringLiteral("WirelessEnabled")).isValid()) {
+        return; // daemon absent — honest no-op
+    }
+    refresh();
+}
+
+void PlatformState::setBluetoothPowered(bool powered) {
+    if (!m_bluetoothAvailable) return;
+    daemonCall(QStringLiteral("org.bytwx.Bluetooth"),
+               QStringLiteral("SetAdapterPowered"), {powered});
+    refresh();
 }
 
 void PlatformState::powerAction(const QString& name) {
