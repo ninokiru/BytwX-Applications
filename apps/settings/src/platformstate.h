@@ -40,6 +40,12 @@ public:
 
     Q_INVOKABLE QVariant setting(const QString& key, const QVariant& fallback) const;
     Q_INVOKABLE void setSetting(const QString& key, const QVariant& value);
+    // Privacy Center (P1): "Clear all saved data" must match its label —
+    // removes BytwX state (notification history) and cache directories and
+    // returns what was cleared. Settings keys are reset separately via
+    // SetSetting (the daemon's storage is not deleted while it runs —
+    // values would resurrect on the next Set).
+    Q_INVOKABLE QString clearSavedData();
     Q_INVOKABLE void setBrightness(int percent);
     Q_INVOKABLE void setWirelessEnabled(bool enabled);
     Q_INVOKABLE void setBluetoothPowered(bool powered);

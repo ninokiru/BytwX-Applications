@@ -3,8 +3,43 @@
 #include <QDBusInterface>
 #include <QDBusMessage>
 #include <QDBusVariant>
+#include <QDir>
 
 namespace BytwX {
+
+namespace {
+// XDG base-dir helpers (spec fallbacks match the documented data locations).
+QString xdgStateHome() {
+    const QString base = qEnvironmentVariable("XDG_STATE_HOME");
+    return base.isEmpty() ? QDir::homePath() + QStringLiteral("/.local/state") : base;
+}
+QString xdgCacheHome() {
+    const QString base = qEnvironmentVariable("XDG_CACHE_HOME");
+    return base.isEmpty() ? QDir::homePath() + QStringLiteral("/.cache") : base;
+}
+} // namespace
+
+QString PlatformState::clearSavedData() {
+    QStringList cleared;
+    const QString stateDir = xdgStateHome() + QStringLiteral("/bytwx");
+    if (QDir(stateDir).exists()) {
+        if (QDir(stateDir).removeRecursively()) {
+            cleared << QStringLiteral("state (notification history)");
+        } else {
+            cleared << QStringLiteral("state (partial — files may remain)");
+        }
+    }
+    const QString cacheDir = xdgCacheHome() + QStringLiteral("/bytwx");
+    if (QDir(cacheDir).exists()) {
+        if (QDir(cacheDir).removeRecursively()) {
+            cleared << QStringLiteral("cache");
+        } else {
+            cleared << QStringLiteral("cache (partial — files may remain)");
+        }
+    }
+    return cleared.isEmpty() ? QStringLiteral("nothing to clear")
+                             : cleared.join(QStringLiteral(", "));
+}
 
 QVariant PlatformState::daemonProperty(const QString& service, const QString& name) const {
     // zbus #[zbus(property)] values are served via org.freedesktop.DBus.Properties,

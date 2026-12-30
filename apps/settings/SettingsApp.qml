@@ -1,4 +1,5 @@
 import QtQuick as Q
+import QtQuick.Controls as C
 import QtQuick.Layouts as L
 import BytwX.Core
 import BytwX.Primitives
@@ -221,10 +222,32 @@ always ask before the first connection.")
                 Button {
                     text: qsTr("Clear all saved data")
                     kind: "destructive"
-                    onClicked: {
-                        // Clear settings daemon data (not secrets)
+                    // Destructive action requires explicit confirmation
+                    // (audit P1: the button fired immediately and cleared
+                    // less than its label promised).
+                    onClicked: clearConfirm.open()
+                }
+
+                Text {
+                    id: clearResult
+                    variant: "body"; color: Theme.textSecondary
+                    visible: text.length > 0
+                }
+
+                Dialog {
+                    id: clearConfirm
+                    title: qsTr("Clear all saved data?")
+                    standardButtons: C.Dialog.Yes | C.Dialog.Cancel
+                    destructiveButton: "Yes"
+                    Text {
+                        variant: "body"; color: Theme.textPrimary
+                        width: parent.implicitWidth - Theme.space6 * 2
+                        text: qsTr("This resets appearance settings, deletes notification history (state) and BytwX cache. It cannot be undone.")
+                    }
+                    onAccepted: {
                         Platform.setSetting("personalization.wallpaper", "")
                         Platform.setSetting("calendar.icsPath", "")
+                        clearResult.text = qsTr("Cleared: %1").arg(Platform.clearSavedData())
                     }
                 }
             }
