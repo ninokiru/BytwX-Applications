@@ -2,6 +2,7 @@
 
 #include <QDBusInterface>
 #include <QDBusMessage>
+#include <QDBusVariant>
 
 namespace BytwX {
 
