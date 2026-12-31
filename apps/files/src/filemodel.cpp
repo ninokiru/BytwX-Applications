@@ -69,7 +69,7 @@ void FileModel::navigateHome() {
 }
 
 void FileModel::navigateUp() {
-    const QDir dir(m_path);
+    QDir dir(m_path);
     if (dir.cdUp()) {
         navigate(dir.absolutePath());
     }

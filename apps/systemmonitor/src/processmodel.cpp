@@ -29,10 +29,10 @@ QVariant ProcessModel::data(const QModelIndex& index, int role) const {
     }
     const ProcessInfo& p = m_processes.at(index.row());
     switch (role) {
-    case PidRole: return p.pid;
+    case PidRole: return static_cast<int>(p.pid);
     case NameRole: return p.name;
     case StateRole: return p.state;
-    case RssRole: return p.rssKb;
+    case RssRole: return static_cast<qlonglong>(p.rssKb);
     case CpuRole: return p.cpuPercent;
     default: return {};
     }
