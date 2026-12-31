@@ -1,7 +1,7 @@
 #pragma once
 
 // QML bridge for the expression parser — typed result map {value, error}.
-#include "../parser.h"
+#include "parser.h" // same directory (../parser.h never resolved — CI verified)
 #include <QObject>
 #include <QString>
 #include <QVariantMap>
