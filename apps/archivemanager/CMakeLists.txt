@@ -1,8 +1,7 @@
-# Archives implementation is header-only (archives.h).
 bytwx_app(archivemanager
     SOURCES
         main.cpp
+        src/Archives.h
     QML_FILES
         Archives.qml
 )
-target_include_directories(archivemanager PRIVATE src)
