@@ -23,6 +23,7 @@ function(bytwx_app target)
     target_link_libraries(${target} PRIVATE
         Qt6::Quick
         Qt6::QuickControls2
+        Qt6::DBus
         bytwx-coreplugin
         bytwx-primitivesplugin
         bytwx-controlsplugin
