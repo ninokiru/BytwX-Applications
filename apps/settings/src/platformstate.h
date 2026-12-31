@@ -63,6 +63,7 @@ signals:
     void brightnessChanged();
 
 private:
+    QVariant daemonProperty(const QString& service, const QString& name) const;
     QVariant daemonCall(const QString& service, const QString& method,
                         const QVariantList& args = {}) const;
     void powerAction(const QString& name);
