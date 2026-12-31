@@ -12,7 +12,7 @@ import BytwX.Controls
 
 // BytwX Text Editor (M5.8) — single document, open/save (file dialog),
 // find, unsaved-changes guard. Autosave drafts to app data.
-Window {
+Q.Window {
     id: root
 
     visible: true
@@ -21,15 +21,15 @@ Window {
     title: (document.dirty ? "* " : "") + (document.fileName || qsTr("Untitled"))
     color: Theme.background
 
-    FileDialog {
+    D.FileDialog {
         id: openDialog
         title: qsTr("Open file")
         onAccepted: document.load(openDialog.selectedFile)
     }
-    FileDialog {
+    D.FileDialog {
         id: saveDialog
         title: qsTr("Save file")
-        fileMode: FileDialog.SaveFile
+        fileMode: D.FileDialog.SaveFile
         onAccepted: document.save(saveDialog.selectedFile)
     }
 
@@ -46,8 +46,8 @@ Window {
         spacing: 0
 
         L.RowLayout {
-            Layout.fillWidth: true
-            Layout.margins: Theme.space2
+            L.Layout.fillWidth: true
+            L.Layout.margins: Theme.space2
             spacing: Theme.space2
 
             Button { text: qsTr("Open"); kind: "ghost"; onClicked: openDialog.open() }
@@ -55,7 +55,7 @@ Window {
                 document.fileName === "" ? saveDialog.open()
                                          : document.save(document.fileUrl) } }
             Button { text: qsTr("Save As…"); kind: "ghost"; onClicked: saveDialog.open() }
-            Q.Item { Layout.fillWidth: true }
+            Q.Item { L.Layout.fillWidth: true }
             TextField {
                 id: findField
                 placeholderText: qsTr("Find…")
@@ -68,24 +68,24 @@ Window {
         }
 
         C.ScrollView {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+            L.Layout.fillWidth: true
+            L.Layout.fillHeight: true
 
-            TextArea {
+            Q.TextArea {
                 id: textArea
                 text: document.text
                 onTextChanged: document.text = text
                 font.family: Theme.fontFamilyMono
                 font.pixelSize: Theme.sizeMono
                 color: Theme.textPrimary
-                wrapMode: TextArea.Wrap
+                wrapMode: Q.TextArea.Wrap
                 persistentSelection: true
             }
         }
 
         Text {
-            Layout.fillWidth: true
-            Layout.margins: Theme.space2
+            L.Layout.fillWidth: true
+            L.Layout.margins: Theme.space2
             variant: "captionSmall"
             color: Theme.textDisabled
             text: qsTr("%1 chars · %2 lines")

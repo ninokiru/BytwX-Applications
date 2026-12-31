@@ -7,7 +7,7 @@ import BytwX.Controls
 import BytwX.Layout
 
 // BytwX Settings (Phase 4) — full page set with real daemon integration.
-Window {
+Q.Window {
     id: root
     visible: true
     width: 900; height: 620
@@ -29,15 +29,15 @@ Window {
 
         Sidebar {
             id: sidebar
-            Layout.fillHeight: true
-            Layout.preferredWidth: 220
+            L.Layout.fillHeight: true
+            L.Layout.preferredWidth: 220
             model: root.pages
             currentIndex: 0
         }
 
         Q.Item {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+            L.Layout.fillWidth: true
+            L.Layout.fillHeight: true
 
             // --- Appearance ---
             L.ColumnLayout {
@@ -61,7 +61,7 @@ Window {
                 Q.Grid {
                     columns: 6
                     columnSpacing: Theme.space2; rowSpacing: Theme.space2
-                    Repeater {
+                    Q.Repeater {
                         model: ["teal","blue","violet","green","amber","red","pink","cyan","lime","orange","indigo","slate"]
                         delegate: Q.Rectangle {
                             id: sw
@@ -125,7 +125,7 @@ Window {
                     text: qsTr("Static IP / VPN / hidden-network editing is provided by the network daemon's Scan and ActivateConnection APIs.")
                     color: Theme.textDisabled
                     wrapMode: Q.Text.WordWrap
-                    Layout.fillWidth: true
+                    L.Layout.fillWidth: true
                 }
             }
 

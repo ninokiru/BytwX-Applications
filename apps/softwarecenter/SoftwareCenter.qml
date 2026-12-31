@@ -5,7 +5,7 @@ import BytwX.Primitives
 import BytwX.Controls
 
 // BytwX Software Center (M5.6) — PackageKit: search, install, remove.
-Window {
+Q.Window {
     id: root
     visible: true
     width: 560; height: 480
@@ -18,10 +18,10 @@ Window {
         spacing: Theme.space3
 
         L.RowLayout {
-            Layout.fillWidth: true
+            L.Layout.fillWidth: true
             SearchField {
                 id: searchField
-                Layout.fillWidth: true
+                L.Layout.fillWidth: true
                 placeholderText: qsTr("Search packages…")
                 onAccepted: Packages.search(text)
             }
@@ -37,9 +37,9 @@ Window {
         }
 
         C.ScrollView {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            ListView {
+            L.Layout.fillWidth: true
+            L.Layout.fillHeight: true
+            Q.ListView {
                 id: results
                 model: resultsModel
                 spacing: Theme.space2
@@ -53,7 +53,7 @@ Window {
                     L.RowLayout {
                         anchors.fill: parent
                         anchors.margins: Theme.space2
-                        Text { variant: "body"; text: packageId; Layout.fillWidth: true; elide: Q.Text.ElideRight; color: Theme.textPrimary }
+                        Text { variant: "body"; text: packageId; L.Layout.fillWidth: true; elide: Q.Text.ElideRight; color: Theme.textPrimary }
                         Button { text: qsTr("Install"); onClicked: Packages.install(packageId) }
                         Button { text: qsTr("Remove"); kind: "outlined"; onClicked: Packages.remove(packageId) }
                     }
@@ -61,12 +61,12 @@ Window {
             }
         }
 
-        Text { id: statusText; variant: "captionSmall"; color: Theme.textDisabled; Layout.fillWidth: true }
+        Text { id: statusText; variant: "captionSmall"; color: Theme.textDisabled; L.Layout.fillWidth: true }
     }
 
     Q.ListModel { id: resultsModel }
 
-    Connections {
+    Q.Connections {
         target: Packages
         function onSearchResults(results) {
             resultsModel.clear()

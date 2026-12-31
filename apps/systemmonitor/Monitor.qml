@@ -6,7 +6,7 @@ import BytwX.Primitives
 import BytwX.Controls
 
 // BytwX System Monitor (M5.4) — live /proc data: CPU, memory, processes, kill.
-Window {
+Q.Window {
     id: root
     visible: true
     width: 760; height: 540
@@ -19,11 +19,11 @@ Window {
         spacing: Theme.space3
 
         L.RowLayout {
-            Layout.fillWidth: true
+            L.Layout.fillWidth: true
             spacing: Theme.space4
 
             Group {
-                Layout.fillWidth: true
+                L.Layout.fillWidth: true
                 title: "CPU"
                 Text {
                     variant: "heading1"
@@ -32,7 +32,7 @@ Window {
                 }
             }
             Group {
-                Layout.fillWidth: true
+                L.Layout.fillWidth: true
                 title: "MEMORY"
                 Text {
                     variant: "heading1"
@@ -46,10 +46,10 @@ Window {
         Text { variant: "heading2"; text: qsTr("Processes") ; color: Theme.textPrimary }
 
         C.ScrollView {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+            L.Layout.fillWidth: true
+            L.Layout.fillHeight: true
 
-            ListView {
+            Q.ListView {
                 id: list
                 model: Processes
                 clip: true
@@ -57,11 +57,11 @@ Window {
 
                 header: L.RowLayout {
                     width: list.width
-                    Text { variant: "label"; text: qsTr("PID"); Layout.preferredWidth: 70; color: Theme.textSecondary }
-                    Text { variant: "label"; text: qsTr("Name"); Layout.fillWidth: true; color: Theme.textSecondary }
-                    Text { variant: "label"; text: qsTr("CPU %"); Layout.preferredWidth: 60; color: Theme.textSecondary }
-                    Text { variant: "label"; text: qsTr("Memory"); Layout.preferredWidth: 90; color: Theme.textSecondary }
-                    Item { Layout.preferredWidth: 70 }
+                    Text { variant: "label"; text: qsTr("PID"); L.Layout.preferredWidth: 70; color: Theme.textSecondary }
+                    Text { variant: "label"; text: qsTr("Name"); L.Layout.fillWidth: true; color: Theme.textSecondary }
+                    Text { variant: "label"; text: qsTr("CPU %"); L.Layout.preferredWidth: 60; color: Theme.textSecondary }
+                    Text { variant: "label"; text: qsTr("Memory"); L.Layout.preferredWidth: 90; color: Theme.textSecondary }
+                    Q.Item { L.Layout.preferredWidth: 70 }
                 }
 
                 delegate: Surface {
@@ -74,13 +74,13 @@ Window {
                     L.RowLayout {
                         anchors.fill: parent
                         anchors.margins: Theme.space2
-                        Text { variant: "mono"; text: pid; Layout.preferredWidth: 70; color: Theme.textSecondary }
-                        Text { variant: "body"; text: name; Layout.fillWidth: true; elide: Q.Text.ElideRight; color: Theme.textPrimary }
-                        Text { variant: "body"; text: cpuPercent.toFixed(1); Layout.preferredWidth: 60; color: Theme.textSecondary }
+                        Text { variant: "mono"; text: pid; L.Layout.preferredWidth: 70; color: Theme.textSecondary }
+                        Text { variant: "body"; text: name; L.Layout.fillWidth: true; elide: Q.Text.ElideRight; color: Theme.textPrimary }
+                        Text { variant: "body"; text: cpuPercent.toFixed(1); L.Layout.preferredWidth: 60; color: Theme.textSecondary }
                         Text {
                             variant: "body"
                             text: rssKb > 1048576 ? (rssKb/1048576).toFixed(1)+" GB" : (rssKb/1024).toFixed(0)+" MB"
-                            Layout.preferredWidth: 90
+                            L.Layout.preferredWidth: 90
                             color: Theme.textSecondary
                         }
                         Button {

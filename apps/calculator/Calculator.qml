@@ -5,7 +5,7 @@ import BytwX.Primitives
 import BytwX.Controls
 
 // BytwX Calculator (M5.9) — expression input, live result, history.
-Window {
+Q.Window {
     id: root
 
     visible: true
@@ -43,7 +43,7 @@ Window {
         spacing: Theme.space3
 
         Surface {
-            Layout.fillWidth: true
+            L.Layout.fillWidth: true
             height: 84
             radius: Theme.radiusMd
             elevation: 0
@@ -75,8 +75,8 @@ Window {
 
         Q.GridView {
             id: history
-            Layout.fillWidth: true
-            Layout.preferredHeight: 72
+            L.Layout.fillWidth: true
+            L.Layout.preferredHeight: 72
             model: historyModel
             visible: historyModel.count > 0
             clip: true
@@ -95,10 +95,10 @@ Window {
             columns: 4
             columnSpacing: Theme.space2
             rowSpacing: Theme.space2
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+            L.Layout.fillWidth: true
+            L.Layout.fillHeight: true
 
-            Repeater {
+            Q.Repeater {
                 model: [
                     "C", "(", ")", "/",
                     "7", "8", "9", "*",
@@ -109,8 +109,8 @@ Window {
 
                 delegate: Button {
                     required property string modelData
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
+                    L.Layout.fillWidth: true
+                    L.Layout.fillHeight: true
                     text: modelData
                     kind: modelData === "=" ? "filled"
                         : (modelData === "C" ? "destructive" : "outlined")

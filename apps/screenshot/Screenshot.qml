@@ -6,7 +6,7 @@ import BytwX.Primitives
 import BytwX.Controls
 
 // BytwX Screenshot (M5.5, Experimental) — fullscreen capture with save/copy.
-Window {
+Q.Window {
     id: root
     visible: true
     width: 420; height: 240
@@ -40,14 +40,14 @@ Window {
             text: qsTr("Fullscreen capture. Wayland support coming.")
             color: Theme.textSecondary
             wrapMode: Q.Text.WordWrap
-            Layout.fillWidth: true
+            L.Layout.fillWidth: true
         }
         Button { text: qsTr("Capture screen"); onClicked: root.capture() }
         Text {
             id: statusText
             variant: "captionSmall"
             color: Theme.textDisabled
-            Layout.fillWidth: true
+            L.Layout.fillWidth: true
             elide: Q.Text.ElideMiddle
         }
     }

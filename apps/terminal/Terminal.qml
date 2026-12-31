@@ -5,7 +5,7 @@ import BytwX.Primitives
 import BytwX.Controls
 
 // BytwX Terminal (M5.3) — single session, prompt line, scrollback.
-Window {
+Q.Window {
     id: root
 
     visible: true
@@ -23,8 +23,8 @@ Window {
 
         C.ScrollView {
             id: scroll
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+            L.Layout.fillWidth: true
+            L.Layout.fillHeight: true
             Q.TextArea {
                 id: output
                 readOnly: true
@@ -37,13 +37,13 @@ Window {
         }
 
         L.RowLayout {
-            Layout.fillWidth: true
+            L.Layout.fillWidth: true
             spacing: Theme.space2
 
             Text { variant: "mono"; text: "$"; color: Theme.accent }
             TextField {
                 id: input
-                Layout.fillWidth: true
+                L.Layout.fillWidth: true
                 placeholderText: qsTr("Type a command…")
                 font.family: Theme.fontFamilyMono
                 font.pixelSize: Theme.sizeMono
@@ -55,7 +55,7 @@ Window {
         }
     }
 
-    Connections {
+    Q.Connections {
         target: Shell
         function onOutputReady(text) {
             output.append(text)

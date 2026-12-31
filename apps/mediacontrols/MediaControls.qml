@@ -5,14 +5,14 @@ import BytwX.Primitives
 import BytwX.Controls
 
 // BytwX Media Controls (M5.10) — MPRIS players with transport controls.
-Window {
+Q.Window {
     id: root
     visible: true
     width: 420; height: 320
     title: qsTr("Media Controls")
     color: Theme.background
 
-    Timer {
+    Q.Timer {
         interval: 5000
         running: true
         repeat: true
@@ -33,13 +33,13 @@ Window {
             color: Theme.textSecondary
         }
 
-        Repeater {
+        Q.Repeater {
             model: Mpris.players
 
             delegate: Surface {
                 id: playerCard
                 required property string modelData
-                Layout.fillWidth: true
+                L.Layout.fillWidth: true
                 height: 96
                 radius: Theme.radiusMd
                 elevation: 0
@@ -58,19 +58,19 @@ Window {
                         text: (info.title || qsTr("No track")) + (info.artist ? " — " + info.artist : "")
                         color: Theme.textSecondary
                         elide: Q.Text.ElideRight
-                        Layout.fillWidth: true
+                        L.Layout.fillWidth: true
                     }
                     L.RowLayout {
                         Button { text: "⏮"; kind: "ghost"; onClicked: Mpris.control(playerCard.modelData, "Previous") }
                         Button { text: info.status === "Playing" ? "⏸" : "▶"; onClicked: Mpris.control(parent.playerCard.modelData, info.status === "Playing" ? "Pause" : "Play") }
                         Button { text: "⏭"; kind: "ghost"; onClicked: Mpris.control(parent.playerCard.modelData, "Next") }
-                        Q.Item { Layout.fillWidth: true }
+                        Q.Item { L.Layout.fillWidth: true }
                         Text { variant: "captionSmall"; text: info.status || ""; color: Theme.textDisabled }
                     }
                 }
             }
         }
 
-        Q.Item { Layout.fillHeight: true }
+        Q.Item { L.Layout.fillHeight: true }
     }
 }

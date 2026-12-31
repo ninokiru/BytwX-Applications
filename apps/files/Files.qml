@@ -7,7 +7,7 @@ import BytwX.Primitives
 import BytwX.Controls
 
 // BytwX Files (M5.2) — navigation, list, context actions, trash, undo-friendly.
-Window {
+Q.Window {
     id: root
     visible: true
     width: 820; height: 560
@@ -30,8 +30,8 @@ Window {
 
         // Toolbar (M1.4 §1: breadcrumbs-lite + actions).
         L.RowLayout {
-            Layout.fillWidth: true
-            Layout.margins: Theme.space2
+            L.Layout.fillWidth: true
+            L.Layout.margins: Theme.space2
             spacing: Theme.space2
 
             Button { text: "←"; kind: "ghost"; onClicked: Files.navigateUp() }
@@ -41,7 +41,7 @@ Window {
                 text: Files.path
                 color: Theme.textSecondary
                 elide: Q.Text.ElideMiddle
-                Layout.fillWidth: true
+                L.Layout.fillWidth: true
             }
             Button {
                 text: qsTr("New folder")
@@ -50,13 +50,13 @@ Window {
             }
         }
 
-        Divider { orientation: Qt.Horizontal; Layout.fillWidth: true }
+        Divider { orientation: Qt.Horizontal; L.Layout.fillWidth: true }
 
         C.ScrollView {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+            L.Layout.fillWidth: true
+            L.Layout.fillHeight: true
 
-            ListView {
+            Q.ListView {
                 id: list
                 model: Files
                 clip: true
@@ -84,7 +84,7 @@ Window {
                             variant: "body"
                             text: name
                             color: Theme.textPrimary
-                            Layout.fillWidth: true
+                            L.Layout.fillWidth: true
                             elide: Q.Text.ElideRight
                         }
                         Text {
@@ -113,11 +113,11 @@ Window {
             }
         }
 
-        Divider { orientation: Qt.Horizontal; Layout.fillWidth: true }
+        Divider { orientation: Qt.Horizontal; L.Layout.fillWidth: true }
 
         Text {
-            Layout.fillWidth: true
-            Layout.margins: Theme.space2
+            L.Layout.fillWidth: true
+            L.Layout.margins: Theme.space2
             variant: "captionSmall"
             color: Theme.textDisabled
             text: qsTr("%1 items · double-click to open · right-click for actions")
