@@ -64,13 +64,13 @@ Window {
                         Button { text: "⏮"; kind: "ghost"; onClicked: Mpris.control(playerCard.modelData, "Previous") }
                         Button { text: info.status === "Playing" ? "⏸" : "▶"; onClicked: Mpris.control(parent.playerCard.modelData, info.status === "Playing" ? "Pause" : "Play") }
                         Button { text: "⏭"; kind: "ghost"; onClicked: Mpris.control(parent.playerCard.modelData, "Next") }
-                        L.Item { Layout.fillWidth: true }
+                        Q.Item { Layout.fillWidth: true }
                         Text { variant: "captionSmall"; text: info.status || ""; color: Theme.textDisabled }
                     }
                 }
             }
         }
 
-        L.Item { Layout.fillHeight: true }
+        Q.Item { Layout.fillHeight: true }
     }
 }

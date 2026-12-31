@@ -26,7 +26,7 @@ Window {
         L.RowLayout {
             Button { text: qsTr("Browse…"); kind: "ghost"; onClicked: pickArchive.open() }
             Button { text: qsTr("Extract…"); onClicked: pickDest.open() }
-            L.Item { Layout.fillWidth: true }
+            Q.Item { Layout.fillWidth: true }
             Progress { width: 100; visible: Archives.busy; indeterminate: true }
         }
 

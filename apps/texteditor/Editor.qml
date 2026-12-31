@@ -45,7 +45,7 @@ Window {
         anchors.fill: parent
         spacing: 0
 
-        Q.RowLayout {
+        L.RowLayout {
             Layout.fillWidth: true
             Layout.margins: Theme.space2
             spacing: Theme.space2
