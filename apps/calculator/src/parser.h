@@ -29,6 +29,8 @@ private:
 
     const QString& m_src;
     int m_pos = 0;
+    int m_depth = 0; // recursion depth guard (parseExpression — declared
+                     // here; used but missing before, caught by CI build)
     QString* m_error;
     double m_result = 0.0;
 };
