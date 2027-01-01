@@ -56,3 +56,22 @@ jobs:
         run: |
           set -eo pipefail
           QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure 2>&1 | tee tests.log
+
+      - name: i18n check (lupdate dry-run + verify no missing translations)
+        run: |
+          set -eo pipefail
+          # Generate/update .ts files
+          ${Qt6_LUPDATE_EXECUTABLE} apps/**/*.qml apps/**/*.cpp apps/**/*.h -ts i18n/bytwx_vi_VN.ts
+          # Check for unfinished translations
+          if grep -r 'type="unfinished"' i18n/bytwx_vi_VN.ts; then
+            echo "::error::Found unfinished translations in i18n/bytwx_vi_VN.ts"
+            grep -n 'type="unfinished"' i18n/bytwx_vi_VN.ts | head -20
+            exit 1
+          fi
+          echo "✅ All translations complete"
+
+      - name: Build translations (lrelease)
+        run: |
+          set -eo pipefail
+          ${Qt6_LRELEASE_EXECUTABLE} i18n/bytwx_vi_VN.ts -qm build/i18n/bytwx_vi_VN.qm
+          echo "✅ Translation binaries built"
