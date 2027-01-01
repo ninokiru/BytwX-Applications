@@ -102,10 +102,12 @@ double ExprParser::parseTerm() {
 }
 
 double ExprParser::parsePower() {
-    const double base = parseAtom();
+    // Route through parseFactor so unary minus binds into the power chain
+    // ("-5+2", "abs(-7)", "2^-2"); -2^2 stays -(2^2) = -4 (M5 calculator spec).
+    const double base = parseFactor();
     skipSpaces();
     if (match(QLatin1Char('^'))) {
-        const double exponent = parsePower(); // right-assoc, but unary minus on base
+        const double exponent = parsePower(); // right-assoc
         return std::pow(base, exponent);
     }
     return base;
