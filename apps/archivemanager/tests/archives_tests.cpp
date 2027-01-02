@@ -32,6 +32,20 @@ class ArchivesTests : public QObject {
         QTRY_COMPARE(done.count(), 1);
     }
 
+    // Extract with the destination pre-created (tar -C requires it) and
+    // assert the tool actually exited 0 before touching extracted files.
+    bool extractTo(Archives& a, const QString& archive, const QString& dest) {
+        QDir().mkpath(dest);
+        QSignalSpy done(&a, &Archives::finished);
+        a.extract(archive, dest);
+        QTRY_COMPARE(done.count(), 1);
+        if (!done.first().first().toBool()) {
+            qWarning() << "extract failed:" << done.first().last().toString();
+            return false;
+        }
+        return true;
+    }
+
     // tar/zip store absolute input paths as nested (slash-stripped) members,
     // so extracted files are located by name anywhere under the dest tree.
     static QString findByName(const QString& dir, const QString& fileName) {
@@ -57,7 +71,7 @@ private slots:
         QVERIFY(QFile::exists(archive));
 
         const QString dest = m_root.filePath("targz/out");
-        runAndWait(a, [&] { a.extract(archive, dest); });
+        QVERIFY(extractTo(a, archive, dest));
 
         const QString aPath = findByName(dest, QStringLiteral("a.txt"));
         const QString bPath = findByName(dest, QStringLiteral("b.txt"));
@@ -77,7 +91,7 @@ private slots:
         runAndWait(a, [&] { a.createTarGz(archive, {m_root.filePath("tar/work")}); });
 
         const QString dest = m_root.filePath("tar/out");
-        runAndWait(a, [&] { a.extract(archive, dest); });
+        QVERIFY(extractTo(a, archive, dest));
 
         const QString dataPath = findByName(dest, QStringLiteral("data.txt"));
         QVERIFY(!dataPath.isEmpty());
@@ -99,11 +113,15 @@ private slots:
         QVERIFY(QFile::exists(archive));
 
         const QString dest = m_root.filePath("zip/out");
-        runAndWait(a, [&] { a.extract(archive, dest); });
+        QVERIFY(extractTo(a, archive, dest));
 
         const QString docPath = findByName(dest, QStringLiteral("doc.txt"));
         QVERIFY(!docPath.isEmpty());
-        QCOMPARE(QFile(docPath).readAll(), QByteArray("zipped"));
+        const QByteArray content = QFile(docPath).readAll();
+        if (content != QByteArray("zipped")) {
+            qWarning() << "unexpected content:" << content << "size:" << content.size();
+        }
+        QCOMPARE(content, QByteArray("zipped"));
     }
 
     void extract_bad_archive_reports_error() {
