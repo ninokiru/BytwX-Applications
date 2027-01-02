@@ -1,4 +1,4 @@
-// Unit tests for the Archive Manager core (TESTING.md — unit level).
+﻿// Unit tests for the Archive Manager core (TESTING.md — unit level).
 // Real tar roundtrip against a temp dir; zip roundtrip only when the
 // system tools exist (the app shells out to them by design).
 #include <QTest>
@@ -23,6 +23,12 @@ class ArchivesTests : public QObject {
         QFile f(path);
         QVERIFY(f.open(QIODevice::WriteOnly));
         f.write(content);
+    }
+
+    static QByteArray readFile(const QString& path) {
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        return f.readAll();
     }
 
     // Run one op and wait for the finished signal (busy is async by design).
@@ -82,8 +88,8 @@ private slots:
         const QString bPath = findByName(dest, QStringLiteral("b.txt"));
         QVERIFY(!aPath.isEmpty());
         QVERIFY(!bPath.isEmpty());
-        QCOMPARE(QFile(aPath).readAll(), QByteArray("alpha"));
-        QCOMPARE(QFile(bPath).readAll(), QByteArray("beta"));
+        QCOMPARE(readFile(aPath), QByteArray("alpha"));
+        QCOMPARE(readFile(bPath), QByteArray("beta"));
     }
 
     void tar_roundtrip_preserves_content() {
@@ -100,7 +106,7 @@ private slots:
 
         const QString dataPath = findByName(dest, QStringLiteral("data.txt"));
         QVERIFY(!dataPath.isEmpty());
-        QCOMPARE(QFile(dataPath).readAll(), payload.toUtf8());
+        QCOMPARE(readFile(dataPath), payload.toUtf8());
     }
 
     void zip_roundtrip_when_tools_available() {
@@ -122,7 +128,7 @@ private slots:
 
         const QString docPath = findByName(dest, QStringLiteral("doc.txt"));
         QVERIFY(!docPath.isEmpty());
-        const QByteArray content = QFile(docPath).readAll();
+        const QByteArray content = readFile(docPath);
         if (content != QByteArray("zipped")) {
             qWarning() << "unexpected content:" << content << "size:" << content.size();
         }
