@@ -58,7 +58,14 @@ void FileModel::navigate(const QString& path) {
         emit errorOccurred(QStringLiteral("Thư mục không tồn tại hoặc không đọc được"));
         return;
     }
-    m_path = dir.absolutePath();
+    // Canonicalize at the boundary (SECURITY.md §5): resolve symlinks so the
+    // model and its guards reason about the real location, not an alias.
+    const QString canonical = dir.canonicalPath();
+    if (canonical.isEmpty()) {
+        emit errorOccurred(QStringLiteral("Không phân giải được đường dẫn"));
+        return;
+    }
+    m_path = canonical;
     emit pathChanged();
     reload();
 }
@@ -77,7 +84,18 @@ void FileModel::navigateUp() {
 
 bool FileModel::copy(const QString& sourcePath, const QString& destDir) {
     const QFileInfo src(sourcePath);
-    const QString target = destDir + QLatin1Char('/') + src.fileName();
+    if (!src.exists()) {
+        emit errorOccurred(QStringLiteral("Tệp nguồn không tồn tại"));
+        return false;
+    }
+    // Canonicalize the destination directory (SECURITY.md §5) and refuse
+    // anything that is not a real, readable directory.
+    const QString dest = QDir(destDir).canonicalPath();
+    if (dest.isEmpty() || !QFileInfo(dest).isDir() || !QFileInfo(dest).isReadable()) {
+        emit errorOccurred(QStringLiteral("Thư mục đích không hợp lệ"));
+        return false;
+    }
+    const QString target = dest + QLatin1Char('/') + src.fileName();
     if (src.isDir()) {
         emit errorOccurred(QStringLiteral("Sao chép thư mục chưa hỗ trợ — dùng Di chuyển"));
         return false;
@@ -91,13 +109,22 @@ bool FileModel::copy(const QString& sourcePath, const QString& destDir) {
     }
     const bool ok = QFile::copy(sourcePath, target);
     if (!ok) emit errorOccurred(QStringLiteral("Sao chép thất bại"));
-    if (destDir == m_path) reload();
+    if (dest == m_path) reload();
     return ok;
 }
 
 bool FileModel::move(const QString& sourcePath, const QString& destDir) {
     const QFileInfo src(sourcePath);
-    const QString target = destDir + QLatin1Char('/') + src.fileName();
+    if (!src.exists()) {
+        emit errorOccurred(QStringLiteral("Tệp nguồn không tồn tại"));
+        return false;
+    }
+    const QString dest = QDir(destDir).canonicalPath();
+    if (dest.isEmpty() || !QFileInfo(dest).isDir() || !QFileInfo(dest).isWritable()) {
+        emit errorOccurred(QStringLiteral("Thư mục đích không hợp lệ"));
+        return false;
+    }
+    const QString target = dest + QLatin1Char('/') + src.fileName();
     const bool ok = QDir().rename(sourcePath, target);
     if (!ok) emit errorOccurred(QStringLiteral("Di chuyển thất bại"));
     reload();

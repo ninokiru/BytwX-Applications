@@ -147,6 +147,38 @@ private slots:
         QVERIFY(!m.remove(m_root.filePath(QStringLiteral("nothing-here.bin"))));
         QCOMPARE(errSpy.count(), 1);
     }
+
+    void navigate_resolves_symlinks() {
+        // SECURITY.md §5: canonicalize at the boundary — a symlinked entry
+        // navigates to the real location.
+        const QString target = m_root.filePath("sym/target");
+        QDir().mkpath(target);
+        const QString link = m_root.filePath("sym/link");
+        QFile::remove(link);
+        QVERIFY(QFile::link(target, link));
+
+        FileModel m;
+        m.navigate(link);
+        QCOMPARE(m.path(), QDir(target).absolutePath());
+    }
+
+    void copy_and_move_reject_invalid_destinations() {
+        FileModel m;
+        const QString src = make("sym2/src/one.txt", "x");
+
+        QSignalSpy errSpy(&m, &FileModel::errorOccurred);
+        // Destination path does not exist -> refused, no error escape.
+        QVERIFY(!m.copy(src, m_root.filePath("sym2/nowhere")));
+        QVERIFY(!m.move(src, m_root.filePath("sym2/nowhere")));
+
+        // Destination is a file, not a directory -> refused.
+        const QString asFile = make("sym2/notadir", "y");
+        QVERIFY(!m.copy(src, asFile));
+        QVERIFY(!m.move(src, asFile));
+
+        QVERIFY(QFile::exists(src)); // source untouched throughout
+        QCOMPARE(errSpy.count(), 4);
+    }
 };
 
 QTEST_MAIN(FileModelTests)
