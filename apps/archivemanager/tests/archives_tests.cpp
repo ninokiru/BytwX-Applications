@@ -27,7 +27,7 @@ class ArchivesTests : public QObject {
 
     static QByteArray readFile(const QString& path) {
         QFile f(path);
-        QVERIFY(f.open(QIODevice::ReadOnly));
+        if (!f.open(QIODevice::ReadOnly)) return QByteArray();
         return f.readAll();
     }
 
