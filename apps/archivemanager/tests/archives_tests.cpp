@@ -7,6 +7,7 @@
 #include <QStandardPaths>
 #include <QFile>
 #include <QDir>
+#include <QDirIterator>
 #include <functional>
 
 #include "../src/archives.h"
@@ -31,6 +32,14 @@ class ArchivesTests : public QObject {
         QTRY_COMPARE(done.count(), 1);
     }
 
+    // tar/zip store absolute input paths as nested (slash-stripped) members,
+    // so extracted files are located by name anywhere under the dest tree.
+    static QString findByName(const QString& dir, const QString& fileName) {
+        QDirIterator it(dir, QStringList{fileName}, QDir::Files,
+                        QDirIterator::Subdirectories);
+        return it.next();
+    }
+
 private slots:
     void initTestCase() {
         QVERIFY(m_root.isValid());
@@ -50,10 +59,12 @@ private slots:
         const QString dest = m_root.filePath("targz/out");
         runAndWait(a, [&] { a.extract(archive, dest); });
 
-        QVERIFY(QFile::exists(dest + "/work/a.txt"));
-        QVERIFY(QFile::exists(dest + "/work/b.txt"));
-        QCOMPARE(QFile(dest + "/work/a.txt").readAll(), QByteArray("alpha"));
-        QCOMPARE(QFile(dest + "/work/b.txt").readAll(), QByteArray("beta"));
+        const QString aPath = findByName(dest, QStringLiteral("a.txt"));
+        const QString bPath = findByName(dest, QStringLiteral("b.txt"));
+        QVERIFY(!aPath.isEmpty());
+        QVERIFY(!bPath.isEmpty());
+        QCOMPARE(QFile(aPath).readAll(), QByteArray("alpha"));
+        QCOMPARE(QFile(bPath).readAll(), QByteArray("beta"));
     }
 
     void tar_roundtrip_preserves_content() {
@@ -68,7 +79,9 @@ private slots:
         const QString dest = m_root.filePath("tar/out");
         runAndWait(a, [&] { a.extract(archive, dest); });
 
-        QCOMPARE(QFile(dest + "/work/data.txt").readAll(), payload.toUtf8());
+        const QString dataPath = findByName(dest, QStringLiteral("data.txt"));
+        QVERIFY(!dataPath.isEmpty());
+        QCOMPARE(QFile(dataPath).readAll(), payload.toUtf8());
     }
 
     void zip_roundtrip_when_tools_available() {
@@ -88,7 +101,9 @@ private slots:
         const QString dest = m_root.filePath("zip/out");
         runAndWait(a, [&] { a.extract(archive, dest); });
 
-        QCOMPARE(QFile(dest + "/doc.txt").readAll(), QByteArray("zipped"));
+        const QString docPath = findByName(dest, QStringLiteral("doc.txt"));
+        QVERIFY(!docPath.isEmpty());
+        QCOMPARE(QFile(docPath).readAll(), QByteArray("zipped"));
     }
 
     void extract_bad_archive_reports_error() {

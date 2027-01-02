@@ -6,6 +6,7 @@
 #include <QProcess>
 #include <QObject>
 #include <QStringList>
+#include <QTimer>
 
 namespace BytwX {
 
@@ -46,8 +47,16 @@ public:
         m_proc.write((line + QStringLiteral("\n")).toUtf8());
     }
 
+    // Polite stop first (SIGTERM); interactive shells ignore SIGTERM, so a
+    // hard kill follows if the process is still alive after a grace period.
     Q_INVOKABLE void terminate() {
+        if (!m_running) return;
         m_proc.terminate();
+        QTimer::singleShot(1000, this, [this] {
+            if (m_running && m_proc.state() != QProcess::NotRunning) {
+                m_proc.kill();
+            }
+        });
     }
 
 signals:

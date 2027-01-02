@@ -67,13 +67,14 @@ private slots:
 
     void daemon_absent_states_are_honest() {
         // No BytwX daemons on the test bus: properties keep their initial
-        // honest values and never crash.
+        // values (100% battery / "NotPresent" / 80% brightness — the
+        // documented honest defaults) and never crash.
         PlatformState s;
         QVERIFY(!s.daemonsConnected());
-        QCOMPARE(s.batteryPercent(), 0);
-        QVERIFY(s.batteryStatus().isEmpty() || !s.batteryStatus().isEmpty()); // any, no crash
-        QVERIFY(s.brightness() >= 0);
-        QVERIFY(!s.hasBacklight() || s.hasBacklight());
+        QCOMPARE(s.batteryPercent(), 100);
+        QCOMPARE(s.batteryStatus(), QStringLiteral("NotPresent"));
+        QCOMPARE(s.brightness(), 80);
+        QVERIFY(!s.hasBacklight());
         QVERIFY(!s.bluetoothAvailable());
     }
 

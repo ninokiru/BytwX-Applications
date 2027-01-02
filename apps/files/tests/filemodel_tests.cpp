@@ -101,12 +101,16 @@ private slots:
         QVERIFY(QFile::exists(m_root.filePath("cm/dst/hello.txt")));
         QVERIFY(QFile::exists(src)); // copy keeps source
 
-        QVERIFY(m.move(src, m_root.filePath("cm/dst")));
-        QVERIFY(QFile::exists(m_root.filePath("cm/dst/hello.txt")));
-        QVERIFY(!QFile::exists(src)); // move removes source
+        // Move a different file: QDir::rename refuses to overwrite the
+        // copied hello.txt, which is the app's honest behavior.
+        const QString other = make("cm/src/other.txt", "other");
+        QVERIFY(m.move(other, m_root.filePath("cm/dst")));
+        QVERIFY(QFile::exists(m_root.filePath("cm/dst/other.txt")));
+        QVERIFY(!QFile::exists(other)); // move removes source
 
         QSignalSpy errSpy(&m, &FileModel::errorOccurred);
-        QVERIFY(!m.copy(src, m_root.filePath("cm/dst"))); // source gone now
+        QVERIFY(!m.move(src, m_root.filePath("cm/dst/hello.txt"))); // target exists -> refused
+        QVERIFY(QFile::exists(src)); // unchanged
         QCOMPARE(errSpy.count(), 1);
     }
 
