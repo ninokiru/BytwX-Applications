@@ -28,7 +28,7 @@ class ArchivesTests : public QObject {
     void runAndWait(Archives& a, const std::function<void()>& op) {
         QSignalSpy done(&a, &Archives::finished);
         op();
-        QVERIFY(QTRY_VERIFY(done.count() > 0));
+        QTRY_COMPARE(done.count(), 1);
     }
 
 private slots:

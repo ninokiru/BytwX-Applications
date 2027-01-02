@@ -6,6 +6,7 @@
 #include <QTemporaryDir>
 #include <QFile>
 #include <QDir>
+#include <QStandardPaths>
 
 #include "../src/filemodel.h"
 

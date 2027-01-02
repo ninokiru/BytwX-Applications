@@ -38,10 +38,10 @@ private slots:
         QVERIFY(running.count() >= 1);
 
         p.write(QStringLiteral("echo hi-bytwx"));
-        QVERIFY(QTRY_VERIFY_WITH_TIMEOUT(spyContains(out, QStringLiteral("hi-bytwx")), 10000));
+        QTRY_VERIFY_WITH_TIMEOUT(spyContains(out, QStringLiteral("hi-bytwx")), 10000);
 
         p.terminate();
-        QVERIFY(QTRY_VERIFY_WITH_TIMEOUT(!p.running(), 10000));
+        QTRY_VERIFY_WITH_TIMEOUT(!p.running(), 10000);
         QVERIFY(!out.isEmpty());
         QVERIFY(spyContains(out, QStringLiteral("[process exited:")));
     }
@@ -60,7 +60,7 @@ private slots:
         p.start(); // second call while running: ignored
         QCOMPARE(running.count(), 0);
         p.terminate();
-        QVERIFY(QTRY_VERIFY_WITH_TIMEOUT(!p.running(), 10000));
+        QTRY_VERIFY_WITH_TIMEOUT(!p.running(), 10000);
     }
 
     void terminate_before_start_is_safe() {

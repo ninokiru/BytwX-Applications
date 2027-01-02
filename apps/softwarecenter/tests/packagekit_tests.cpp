@@ -22,7 +22,7 @@ private slots:
 
         // Whichever way the environment goes (daemon present or not),
         // the UI gets exactly one terminal signal.
-        QVERIFY(QTRY_VERIFY_WITH_TIMEOUT(results.count() + errors.count() > 0, 10000));
+        QTRY_VERIFY_WITH_TIMEOUT(results.count() + errors.count() > 0, 10000);
         QVERIFY(results.count() <= 1);
         QVERIFY(errors.count() <= 1);
         QCOMPARE(results.count() + errors.count(), 1);
