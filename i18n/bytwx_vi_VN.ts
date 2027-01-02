@@ -58,8 +58,8 @@
 <context>
     <name>Files</name>
     <message>
-        <source>%1 items — double-click to open — right-click for actions</source>
-        <translation>%1 mục — nhấp đôi để mở — nhấp phải để thao tác</translation>
+        <source>%1 items · double-click to open · right-click for actions</source>
+        <translation>%1 mục · nhấp đôi để mở · nhấp phải để thao tác</translation>
     </message>
     <message>
         <source>Files</source>
@@ -212,8 +212,8 @@
 <context>
     <name>Editor</name>
     <message>
-        <source>%1 chars — %2 lines</source>
-        <translation>%1 ký tự — %2 dòng</translation>
+        <source>%1 chars · %2 lines</source>
+        <translation>%1 ký tự · %2 dòng</translation>
     </message>
     <message>
         <source>Find…</source>
