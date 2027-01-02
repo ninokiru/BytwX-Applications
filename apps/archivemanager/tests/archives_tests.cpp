@@ -98,7 +98,7 @@ private slots:
 
         QSignalSpy done(&a, &Archives::finished);
         a.extract(bad, m_root.filePath("broken-out"));
-        QVERIFY(QTRY_VERIFY(done.count() > 0));
+        QTRY_COMPARE(done.count(), 1);
         // tar exits nonzero on garbage input
         QVERIFY(!done.first().first().toBool());
     }
@@ -113,7 +113,7 @@ private slots:
         QSignalSpy busySpy(&a, &Archives::busyChanged);
         QSignalSpy done(&a, &Archives::finished);
         a.createTarGz(archive, {m_root.filePath("busy/work")});
-        QVERIFY(QTRY_VERIFY(done.count() > 0));
+        QTRY_COMPARE(done.count(), 1);
         QVERIFY(!a.busy());
         QVERIFY(busySpy.count() >= 2); // on start, on finish
     }
