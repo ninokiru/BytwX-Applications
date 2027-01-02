@@ -34,11 +34,16 @@ class ArchivesTests : public QObject {
 
     // Extract with the destination pre-created (tar -C requires it) and
     // assert the tool actually exited 0 before touching extracted files.
+    // QTRY_* macros expand to bare `return;` — unusable in a bool helper,
+    // so the wait is done with QSignalSpy::wait directly.
     bool extractTo(Archives& a, const QString& archive, const QString& dest) {
         QDir().mkpath(dest);
         QSignalSpy done(&a, &Archives::finished);
         a.extract(archive, dest);
-        QTRY_COMPARE(done.count(), 1);
+        if (!done.wait(30000)) {
+            qWarning() << "extract timed out";
+            return false;
+        }
         if (!done.first().first().toBool()) {
             qWarning() << "extract failed:" << done.first().last().toString();
             return false;
