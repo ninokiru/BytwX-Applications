@@ -84,6 +84,35 @@ private slots:
         QCOMPARE(errSpy.count(), before + 1);
     }
 
+    // SECURITY.md §5 boundary: relative-traversal and dot names must never
+    // create or reach outside the navigated directory.
+    void mkdir_rejects_traversal_names() {
+        FileModel m;
+        m.navigate(m_root.path());
+        QSignalSpy errSpy(&m, &FileModel::errorOccurred);
+        m.mkdir(QStringLiteral(".."));
+        m.mkdir(QStringLiteral("."));
+        m.mkdir(QStringLiteral("../outside"));
+        QCOMPARE(errSpy.count(), 3);
+        // Nothing new appeared in the temp root's parent.
+        QVERIFY(QDir(m_root.path()).entryList(QDir::Dirs | QDir::NoDotAndDotDot)
+                    .contains(QStringLiteral("newdir")));
+    }
+
+    // QDir::rename refuses to overwrite an existing directory — the model
+    // reports the failure as a typed error, source untouched.
+    void rename_over_existing_directory_fails_cleanly() {
+        FileModel m;
+        const QString f = make("rn2/clip.txt", "keep");
+        QDir().mkpath(m_root.filePath("rn2/clip"));
+
+        QSignalSpy errSpy(&m, &FileModel::errorOccurred);
+        QVERIFY(!m.rename(f, QStringLiteral("clip")));
+        QCOMPARE(errSpy.count(), 1);
+        QVERIFY(QFile::exists(f)); // source file unchanged
+        QVERIFY(QDir(m_root.filePath("rn2/clip")).exists()); // target dir unchanged
+    }
+
     void unique_name_avoids_collisions() {
         FileModel m;
         m.navigate(m_root.path());

@@ -8,6 +8,7 @@
 #include <QFile>
 #include <QDir>
 #include <QDirIterator>
+#include <QProcess>
 #include <functional>
 
 #include "../src/archives.h"
@@ -160,6 +161,46 @@ private slots:
         QTRY_COMPARE(done.count(), 1);
         QVERIFY(!a.busy());
         QVERIFY(busySpy.count() >= 2); // on start, on finish
+    }
+
+    // SECURITY.md §5 boundary: an archive whose members escape the
+    // destination (../evil.txt) must never place a file outside the
+    // destination tree. GNU tar (1.34+) and unzip both refuse such members;
+    // whatever the tool decides, nothing lands outside `dest`.
+    void extract_refuses_path_traversal() {
+        if (QStandardPaths::findExecutable(QStringLiteral("tar")).isEmpty()) {
+            QSKIP("tar not installed on this runner");
+        }
+        Archives a;
+        const QString work = m_root.filePath("trav/work");
+        QDir().mkpath(work);
+        writeFile(work + "/input.txt", "payload");
+
+        const QString archive = m_root.filePath("trav/evil.tar.gz");
+        QProcess t;
+        t.setWorkingDirectory(work);
+        t.start(QStringLiteral("tar"),
+                {QStringLiteral("-czf"), archive, QStringLiteral("--transform"),
+                 QStringLiteral("s|^input.txt|../evil.txt|"), QStringLiteral("input.txt")});
+        QVERIFY(t.waitForFinished(15000));
+        if (t.exitStatus() != QProcess::NormalExit || t.exitCode() != 0) {
+            QSKIP("tar refuses to store traversal members on this runner");
+        }
+
+        const QString dest = m_root.filePath("trav/out");
+        const bool ok = extractTo(a, archive, dest);
+
+        // The payload must NOT exist outside the destination tree, whether
+        // the tool refused extraction (ok=false) or sanitized members.
+        const QString escaped = m_root.filePath("trav/evil.txt");
+        QVERIFY2(!QFile::exists(escaped), "traversal member must not escape dest");
+        QVERIFY2(!QFile::exists(m_root.filePath("evil.txt")),
+                 "traversal member must not reach the temp root");
+        if (ok) {
+            // If extraction succeeded, the member stayed inside dest.
+            const QString inDest = findByName(dest, QStringLiteral("evil.txt"));
+            QVERIFY2(!inDest.isEmpty(), "extracted member must stay under dest");
+        }
     }
 };
 
